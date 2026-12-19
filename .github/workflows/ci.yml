@@ -15,25 +15,26 @@ jobs:
 
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
 
-    - name: Setup .NET Core SDK
-      uses: actions/setup-dotnet@v1
+    - name: Setup .NET SDK
+      uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 6.x
+        dotnet-version: '8.0.x'
 
-    - name: Build .NET Core Web API
+    - name: Build .NET Web API
+      working-directory: backend
       run: |
-        cd backend
         dotnet restore
         dotnet build --configuration Release --no-restore
+        dotnet publish HealthHarmony.WebApi/HealthHarmony.WebApi.csproj --configuration Release --no-restore -o HealthHarmony.WebApi/bin/Release/net6.0/publish
 
     - name: Test Backend
       run: |
-        # For now there are no any tests for backend
+        # For now there are no tests for backend
 
     - name: Archive Backend Artifacts
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@v4
       with:
         name: backend-artifacts
         path: backend/HealthHarmony.WebApi/bin/Release/net6.0/publish
@@ -44,21 +45,23 @@ jobs:
 
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
 
     - name: Setup Node.js
-      uses: actions/setup-node@v2
+      uses: actions/setup-node@v4
       with:
-        node-version: '16.17.0'
+        node-version: '20'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
 
     - name: Build Angular Client
+      working-directory: frontend
       run: |
-        cd frontend
-        npm install
+        npm ci
         npm run build
 
     - name: Archive Artifacts
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@v4
       with:
         name: frontend-artifacts
         path: frontend/dist

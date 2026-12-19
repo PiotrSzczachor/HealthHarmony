@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-health_harmony}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qw12qw}
+      POSTGRES_DB: ${POSTGRES_DB:-health_harmony}
+    ports:
+      - "5432:5432"
+    volumes:
+      - healthharmony-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-health_harmony} -d ${POSTGRES_DB:-health_harmony}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Local: Host=postgres;Port=5432;Database=${POSTGRES_DB:-health_harmony};Username=${POSTGRES_USER:-health_harmony};Password=${POSTGRES_PASSWORD:-qw12qw}
+      JWT__Secret: ${JWT_SECRET:-dev-only-jwt-secret-change-me-0123456789abcdef}
+      JWT__ValidIssuer: ${JWT_VALID_ISSUER:-http://localhost:4200}
+      JWT__ValidAudience: ${JWT_VALID_AUDIENCE:-http://localhost:4200}
+      Database__ApplyMigrationsOnStartup: "true"
+      Database__SeedDemoData: ${SEED_DEMO_DATA:-true}
+      Email__Provider: ${EMAIL_PROVIDER:-Log}
+      Geoapify__Key: ${GEOAPIFY_KEY:-}
+    ports:
+      - "5141:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        API_URL: /api/
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+
+volumes:
+  healthharmony-pgdata:

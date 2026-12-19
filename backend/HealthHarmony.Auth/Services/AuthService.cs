@@ -55,7 +55,7 @@ namespace HealthHarmony.Auth.Services
         public async Task<string?> CreateUser(UserRegisterDto userDto)
         {
             var user = _mapper.Map<User>(userDto);
-            user.UserName = user.Email.Split('@')[0];
+            user.UserName = user.Email;
             var result = await _userManager.CreateAsync(user, userDto.Password);
             if( result.Succeeded)
             {
@@ -70,7 +70,7 @@ namespace HealthHarmony.Auth.Services
                 };
                 foreach(var role in roles)
                 {
-                    claims.Add(new Claim("roles", role));
+                    claims.Add(new Claim(ClaimTypes.Role, role));
                 }
                 return GenerateToken(claims);
             } else

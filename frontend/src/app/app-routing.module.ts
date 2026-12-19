@@ -66,19 +66,19 @@ const routes: Routes = [
                 path: 'visits',
                 component: VisitsPageComponent,
                 canActivate: [AuthGuard],
-                data: {requriedRole: Roles.Patient}
+                data: {requiredRole: Roles.Patient}
             },
             {
                 path: 'doctors-visits',
                 component: DoctorsVisitPageComponent,
                 canActivate: [AuthGuard],
-                data: {requriedRole: Roles.Doctor}
+                data: {requiredRole: Roles.Doctor}
             },
             {
                 path: 'visits/:id',
                 component: VisitCoursePageComponent,
                 canActivate: [AuthGuard],
-                data: {requriedRole: Roles.Doctor}
+                data: {requiredRole: Roles.Doctor}
             },
             {
                 path: 'book-visit',
