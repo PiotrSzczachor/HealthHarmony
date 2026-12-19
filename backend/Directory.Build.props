@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- The solution targets net6.0, which is out of support and usually not installed anymore.
+         Allow apps and test hosts to run on the newest installed major runtime (8.0+). -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+</Project>

@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using HealthHarmony.Common.Constants;
-using HealthHarmony.Common.Helpers;
+using HealthHarmony.Common.Email;
 using HealthHarmony.Doctors.Interfaces;
 using HealthHarmony.Models.Auth.Entities;
 using HealthHarmony.Models.Clinics.Entities;
@@ -20,8 +20,10 @@ namespace HealthHarmony.Doctors.Services
         private readonly IRepository _repository;
         private readonly IMapper _mapper;
         private readonly UserManager<User> _userManager;
-        public DoctrosService(IRepository repository, IMapper mapper, UserManager<User> userManager) 
+        private readonly IEmailSender _emailSender;
+        public DoctrosService(IRepository repository, IMapper mapper, UserManager<User> userManager, IEmailSender emailSender) 
         {
+            _emailSender = emailSender;
             _repository = repository;
             _mapper = mapper;
             _userManager = userManager;
@@ -173,7 +175,7 @@ namespace HealthHarmony.Doctors.Services
             {
                 FirstName = doctor.FirstName,
                 LastName = doctor.LastName,
-                Email = doctor.Email.Split('@')[0],
+                Email = doctor.Email,
                 UserName = doctor.Email
             };
             var result = await _userManager.CreateAsync(user, password);
@@ -181,7 +183,7 @@ namespace HealthHarmony.Doctors.Services
             {
                 await _userManager.AddToRoleAsync(user, Roles.Doctor);
                 var message = "<p>Hello your password to access HealthHarmony is: <b>" + password + "</b></p>";
-                EmailSender.Send(doctor.FirstName + " " + doctor.LastName, doctor.Email, message);
+                await _emailSender.SendAsync(doctor.FirstName + " " + doctor.LastName, doctor.Email, "Account password", message);
                 return user;
             }
             else
